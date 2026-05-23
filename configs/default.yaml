@@ -1,0 +1,60 @@
+# ============================================================
+#  Code Smell Time Machine — Default Configuration
+# ============================================================
+
+repo:
+  url: "https://github.com/pallets/flask"   # Change to your target repo
+  local_path: "data/raw/repo_clone"          # Where to clone it locally
+  branch: "main"
+
+mining:
+  output_path: "data/raw/commits.json"
+  since: null          # e.g. "2020-01-01" or null for full history
+  only_in_branch: true
+
+features:
+  output_path: "data/processed/"
+  churn_window_days: 90        # Look back 90 days for churn
+  min_commits_per_file: 3      # Ignore files changed fewer than 3 times
+  bug_keywords:                # Keywords that signal a bug-fix commit
+    - "fix"
+    - "bug"
+    - "error"
+    - "issue"
+    - "crash"
+    - "defect"
+    - "patch"
+    - "resolve"
+
+graph:
+  output_path: "data/graphs/"
+  edge_threshold: 2            # Min co-changes to create an edge
+  self_loops: false
+
+model:
+  type: "GraphSAGE"            # Options: GraphSAGE, GCN, GAT
+  hidden_channels: 64
+  num_layers: 3
+  dropout: 0.3
+  aggregation: "mean"          # GraphSAGE aggregation: mean, max, lstm
+
+training:
+  epochs: 100
+  learning_rate: 0.001
+  weight_decay: 0.0005
+  batch_size: 32
+  train_split: 0.7
+  val_split: 0.15
+  test_split: 0.15
+  early_stopping_patience: 15
+  checkpoint_path: "outputs/best_model.pt"
+  seed: 42
+
+evaluation:
+  metrics:
+    - accuracy
+    - f1
+    - precision
+    - recall
+    - roc_auc
+  output_path: "outputs/evaluation/"
